@@ -112,6 +112,22 @@ services:
       timeout: 5s
       retries: 5
 
+  merchant-service:
+    build:
+      context: ../../Services/merchant-service
+    image: billassembly/merchant-service:local
+    container_name: merchant-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy              # start only when postgres is healthy
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/billassembly # inside docker network host is postgres, not localhost
+    networks:
+      - billassembly-network
+
   payment-service:
     build:
       context: ../../Services/payment-service
