@@ -1,0 +1,6 @@
+# Keep the build context small and make sure a local target/ never leaks into the image.
+target/
+.idea/
+.vscode/
+*.iml
+HELP.md

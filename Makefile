@@ -3,7 +3,7 @@ COMPOSE = docker compose -f infra/compose/docker-compose.yml
 .PHONY: up down logs psql health
 
 up:
-	$(COMPOSE) up -d --wait
+	$(COMPOSE) up -d --build --wait
 
 down:
 	$(COMPOSE) down
