@@ -24,4 +24,5 @@ health:
 	check kafka    $(COMPOSE) exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list; \
 	check kafka-ui curl -fsS http://localhost:8080/actuator/health; \
 	check adminer  curl -fsS http://localhost:8088; \
+	check payment-service curl -fsS http://localhost:8082/actuator/health; \
 	exit $$fail
