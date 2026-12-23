@@ -8,8 +8,11 @@ import com.billassembly.merchant.domain.Merchant;
 import com.billassembly.merchant.domain.reference.MerchantStatus;
 import com.billassembly.merchant.infrastructure.persistence.MerchantRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class MerchantService {
@@ -57,5 +60,10 @@ public class MerchantService {
         } catch (DataIntegrityViolationException e) {
             throw new MerchantAlreadyExistsException("gstin");
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Merchant> listMerchants() {
+        return merchants.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 }

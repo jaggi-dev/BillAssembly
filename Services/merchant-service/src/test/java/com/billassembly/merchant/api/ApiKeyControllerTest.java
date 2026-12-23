@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,6 +31,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -188,5 +190,30 @@ class ApiKeyControllerTest {
         postBody(merchant.getId(), SECRET_TEST)
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("api_key_limit_reached"));
+    }
+
+    @Test
+    void listsKeysWithoutSecretOrHash() throws Exception {
+        ApiKey key = new ApiKey(merchant.getId(), "secret", "test", "sk_test_",
+                ApiKeyGenerator.hash("sk_test_example"), "9fQ2", "Bluebasket Grocers Pvt Ltd");
+        when(merchants.existsById(merchant.getId())).thenReturn(true);
+        when(apiKeys.findByMerchantIdOrderByCreatedAtDesc(merchant.getId())).thenReturn(List.of(key));
+
+        mvc.perform(get("/v1/merchants/{id}/api-keys", merchant.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value("key_" + key.getId()))
+                .andExpect(jsonPath("$[0].prefix").value("sk_test_"))
+                .andExpect(jsonPath("$[0].last4").value("9fQ2"))
+                .andExpect(jsonPath("$[0].revoked_at").isEmpty())
+                .andExpect(jsonPath("$[0].secret").doesNotExist())
+                .andExpect(jsonPath("$[0].key_hash").doesNotExist());
+    }
+
+    @Test
+    void listingKeysOfUnknownMerchantIsNotFound() throws Exception {
+        mvc.perform(get("/v1/merchants/{id}/api-keys", UUID.randomUUID()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("merchant_not_found"));
     }
 }

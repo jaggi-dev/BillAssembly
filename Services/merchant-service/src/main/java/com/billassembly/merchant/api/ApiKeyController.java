@@ -1,10 +1,12 @@
 package com.billassembly.merchant.api;
 
 import com.billassembly.merchant.api.dto.ApiKeyCreatedResponse;
+import com.billassembly.merchant.api.dto.ApiKeySummaryResponse;
 import com.billassembly.merchant.api.dto.CreateApiKeyRequest;
 import com.billassembly.merchant.application.ApiKeyService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,6 +25,13 @@ public class ApiKeyController {
 
     public ApiKeyController(ApiKeyService apiKeyService) {
         this.apiKeyService = apiKeyService;
+    }
+
+    @GetMapping
+    public List<ApiKeySummaryResponse> list(@PathVariable("merchantId") UUID merchantId) {
+        return apiKeyService.list(merchantId).stream()
+                .map(ApiKeySummaryResponse::from)
+                .toList();
     }
 
     @PostMapping

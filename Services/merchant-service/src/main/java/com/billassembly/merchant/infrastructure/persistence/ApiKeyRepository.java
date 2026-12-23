@@ -7,11 +7,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public interface ApiKeyRepository extends JpaRepository<ApiKey, UUID> {
 
     long countByMerchantIdAndRevokedAtIsNull(UUID merchantId);
+
+    List<ApiKey> findByMerchantIdOrderByCreatedAtDesc(UUID merchantId);
 
     @Modifying
     @Query("""

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BillAssembly Admin</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">BillAssembly <span>Admin</span></div>
+    <div class="user"><span class="dot"></span>Signed in as admin</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab active" data-view="merchants">Merchants</button>
+    <button type="button" class="tab" data-view="onboard">Onboard merchant</button>
+  </nav>
+
+  <main>
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <section id="view-merchants">
+      <div class="section-head">
+        <h1>Merchants</h1>
+        <button type="button" id="refresh-merchants" class="button secondary">Refresh</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Merchant</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="merchant-rows"></tbody>
+        </table>
+        <p id="merchants-empty" class="empty" hidden>No merchants yet. Use "Onboard merchant" to add the first one.</p>
+      </div>
+    </section>
+
+    <section id="view-onboard" hidden>
+      <div class="section-head">
+        <h1>Onboard merchant</h1>
+      </div>
+      <form id="onboard-form" class="card form">
+        <h2>Business</h2>
+        <div class="grid">
+          <label class="field">
+            <span>Legal name</span>
+            <input name="legal_name" required maxlength="200">
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>Display name</span>
+            <input name="display_name" required maxlength="100">
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>Business type</span>
+            <select name="business_type" required></select>
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>Category (MCC)</span>
+            <select name="mcc" required></select>
+            <small class="error"></small>
+          </label>
+        </div>
+
+        <h2>Tax</h2>
+        <div class="grid">
+          <label class="field">
+            <span>PAN</span>
+            <input name="pan" required maxlength="10" placeholder="AAACB1234F" class="upper">
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>GSTIN <em>optional</em></span>
+            <input name="gstin" maxlength="15" placeholder="29AAACB1234F1Z5" class="upper">
+            <small class="error"></small>
+          </label>
+        </div>
+
+        <h2>Contact</h2>
+        <div class="grid">
+          <label class="field">
+            <span>Email</span>
+            <input name="email" type="email" required maxlength="254">
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>Phone <em>optional</em></span>
+            <input name="phone" placeholder="+919800000001">
+            <small class="error"></small>
+          </label>
+          <label class="field wide">
+            <span>Website <em>optional</em></span>
+            <input name="website" maxlength="255" placeholder="https://example.com">
+            <small class="error"></small>
+          </label>
+        </div>
+
+        <h2>Registered address</h2>
+        <div class="grid">
+          <label class="field wide">
+            <span>Address line 1</span>
+            <input name="address.line1" required maxlength="200">
+            <small class="error"></small>
+          </label>
+          <label class="field wide">
+            <span>Address line 2 <em>optional</em></span>
+            <input name="address.line2" maxlength="200">
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>City</span>
+            <input name="address.city" required maxlength="100">
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>State</span>
+            <select name="address.state" required></select>
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>PIN code</span>
+            <input name="address.postal_code" required maxlength="6" placeholder="560001">
+            <small class="error"></small>
+          </label>
+          <label class="field">
+            <span>Default currency</span>
+            <select name="default_currency" required>
+              <option value="INR">INR</option>
+              <option value="USD">USD</option>
+            </select>
+            <small class="error"></small>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="button">Onboard merchant</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-keys" hidden>
+      <div class="section-head">
+        <div>
+          <button type="button" id="back-to-merchants" class="link">&larr; All merchants</button>
+          <h1 id="keys-title"></h1>
+          <p id="keys-subtitle" class="muted"></p>
+        </div>
+      </div>
+
+      <form id="generate-form" class="card generate">
+        <label class="field">
+          <span>Type</span>
+          <select name="type">
+            <option value="secret">Secret</option>
+            <option value="publishable">Publishable</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Mode</span>
+          <select name="mode">
+            <option value="test">Test</option>
+            <option value="live">Live</option>
+          </select>
+        </label>
+        <button type="submit" class="button">Generate key</button>
+        <p class="muted hint">Generating a key revokes the merchant's current key of the same type and mode.</p>
+      </form>
+
+      <div id="secret-panel" class="card secret" hidden>
+        <strong>Copy this key now. It will not be shown again.</strong>
+        <div class="secret-row">
+          <input id="secret-value" readonly>
+          <button type="button" id="copy-secret" class="button secondary">Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Type</th>
+              <th>Mode</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Revoked</th>
+            </tr>
+          </thead>
+          <tbody id="key-rows"></tbody>
+        </table>
+        <p id="keys-empty" class="empty" hidden>This merchant has no keys yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="reference.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

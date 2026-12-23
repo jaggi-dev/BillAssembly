@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -67,5 +68,13 @@ public class ApiKeyService {
                 merchant.getLegalName());
 
         return new IssuedApiKey(apiKeys.saveAndFlush(apiKey), secret);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ApiKey> list(UUID merchantId) {
+        if (!merchants.existsById(merchantId)) {
+            throw new MerchantNotFoundException();
+        }
+        return apiKeys.findByMerchantIdOrderByCreatedAtDesc(merchantId);
     }
 }

@@ -8,15 +8,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -120,5 +124,22 @@ class MerchantControllerTest {
         postBody(VALID)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("merchant_already_exists"));
+    }
+
+    @Test
+    void listsMerchants() throws Exception {
+        Merchant merchant = new Merchant("Asha Stores Pvt Ltd", "Asha Stores", "private_limited", "5411",
+                "AAACA1234F", "29AAACA1234F1Z5", "29", "ops@ashastores.in", "+919876543210",
+                "https://ashastores.in", "12 MG Road", null, "Bengaluru", "KA", "560001", "IN", "INR",
+                "active");
+        when(repository.findAll(any(Sort.class))).thenReturn(List.of(merchant));
+
+        mvc.perform(get("/v1/merchants"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(merchant.getId().toString()))
+                .andExpect(jsonPath("$[0].legal_name").value("Asha Stores Pvt Ltd"))
+                .andExpect(jsonPath("$[0].status").value("active"))
+                .andExpect(jsonPath("$[0].pan").doesNotExist());
     }
 }

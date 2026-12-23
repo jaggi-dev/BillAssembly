@@ -144,6 +144,24 @@ services:
     networks:
       - billassembly-network
 
+  admin-console:
+    build:
+      context: ../../Services/admin-console
+    image: billassembly/admin-console:local
+    container_name: admin-console
+    restart: unless-stopped
+    depends_on:
+      - merchant-service
+    ports:
+      - "3000:80"
+    networks:
+      - billassembly-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 networks:
   billassembly-network:
     driver: bridge
