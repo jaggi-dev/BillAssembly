@@ -17,6 +17,7 @@ import com.billassembly.merchant.infrastructure.persistence.MerchantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -44,12 +45,14 @@ public class ApiKeyService {
             throw new MerchantNotActiveException(merchant.getStatus());
         }
 
+        ApiKeyType type = CodedEnum.fromCode(ApiKeyType.class, request.type()).orElseThrow();
+        ApiKeyMode mode = CodedEnum.fromCode(ApiKeyMode.class, request.mode()).orElseThrow();
+
+        apiKeys.revokeActiveKeys(merchantId, type.code(), mode.code(), Instant.now());
+
         if (apiKeys.countByMerchantIdAndRevokedAtIsNull(merchantId) >= MAX_ACTIVE_KEYS) {
             throw new ApiKeyLimitReachedException(MAX_ACTIVE_KEYS);
         }
-
-        ApiKeyType type = CodedEnum.fromCode(ApiKeyType.class, request.type()).orElseThrow();
-        ApiKeyMode mode = CodedEnum.fromCode(ApiKeyMode.class, request.mode()).orElseThrow();
 
         String prefix = ApiKeyGenerator.prefix(type, mode);
         String secret = ApiKeyGenerator.generate(prefix, merchant.getPan());

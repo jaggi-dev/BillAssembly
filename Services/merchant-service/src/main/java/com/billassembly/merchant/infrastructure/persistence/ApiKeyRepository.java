@@ -2,10 +2,27 @@ package com.billassembly.merchant.infrastructure.persistence;
 
 import com.billassembly.merchant.domain.ApiKey;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.UUID;
 
 public interface ApiKeyRepository extends JpaRepository<ApiKey, UUID> {
 
     long countByMerchantIdAndRevokedAtIsNull(UUID merchantId);
+
+    @Modifying
+    @Query("""
+            update ApiKey k set k.revokedAt = :revokedAt
+            where k.merchantId = :merchantId
+              and k.type = :type
+              and k.mode = :mode
+              and k.revokedAt is null
+            """)
+    int revokeActiveKeys(@Param("merchantId") UUID merchantId,
+                         @Param("type") String type,
+                         @Param("mode") String mode,
+                         @Param("revokedAt") Instant revokedAt);
 }

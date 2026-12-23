@@ -10,6 +10,7 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -18,11 +19,14 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -106,6 +110,16 @@ class ApiKeyControllerTest {
     }
 
     @Test
+    void revokesExistingKeyOfSameTypeAndModeBeforeSavingTheNewOne() throws Exception {
+        postBody(merchant.getId(), SECRET_TEST).andExpect(status().isCreated());
+
+        InOrder order = inOrder(merchants, apiKeys);
+        order.verify(merchants).findByIdForUpdate(merchant.getId());
+        order.verify(apiKeys).revokeActiveKeys(eq(merchant.getId()), eq("secret"), eq("test"), any(Instant.class));
+        order.verify(apiKeys).saveAndFlush(any(ApiKey.class));
+    }
+
+    @Test
     void everyKeyIsDifferent() throws Exception {
         String first = JsonPath.read(postBody(merchant.getId(), SECRET_TEST)
                 .andReturn().getResponse().getContentAsString(), "$.secret");
@@ -161,6 +175,7 @@ class ApiKeyControllerTest {
         postBody(suspended.getId(), SECRET_TEST)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("merchant_not_active"));
+        verify(apiKeys, never()).revokeActiveKeys(any(), any(), any(), any());
         verify(apiKeys, never()).saveAndFlush(any());
     }
 
