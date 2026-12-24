@@ -2,6 +2,8 @@ package com.billassembly.merchant.api.error;
 
 import com.billassembly.merchant.application.dto.FieldViolation;
 import com.billassembly.merchant.application.exceptions.ApiKeyLimitReachedException;
+import com.billassembly.merchant.application.exceptions.ApiKeyNotFoundException;
+import com.billassembly.merchant.application.exceptions.InvalidApiKeyException;
 import com.billassembly.merchant.application.exceptions.MerchantAlreadyExistsException;
 import com.billassembly.merchant.application.exceptions.MerchantNotActiveException;
 import com.billassembly.merchant.application.exceptions.MerchantNotFoundException;
@@ -80,6 +82,18 @@ public class ApiExceptionHandler {
     ProblemDetail onApiKeyLimitReached(ApiKeyLimitReachedException e) {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, "api_key_limit_reached", "API key limit reached",
                 e.getMessage() + ". Revoke one before creating another.", null);
+    }
+
+    @ExceptionHandler(ApiKeyNotFoundException.class)
+    ProblemDetail onApiKeyNotFound(ApiKeyNotFoundException e) {
+        return problem(HttpStatus.NOT_FOUND, "api_key_not_found", "API key not found",
+                e.getMessage() + ".", null);
+    }
+
+    @ExceptionHandler(InvalidApiKeyException.class)
+    ProblemDetail onInvalidApiKey(InvalidApiKeyException e) {
+        return problem(HttpStatus.UNAUTHORIZED, "invalid_api_key", "Invalid API key",
+                e.getMessage() + ".", null);
     }
 
     @ExceptionHandler(Exception.class)

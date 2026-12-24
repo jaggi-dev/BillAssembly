@@ -6,6 +6,7 @@ import com.billassembly.merchant.api.dto.CreateApiKeyRequest;
 import com.billassembly.merchant.application.ApiKeyService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,5 +40,12 @@ public class ApiKeyController {
     public ApiKeyCreatedResponse create(@PathVariable("merchantId") UUID merchantId,
                                         @Valid @RequestBody CreateApiKeyRequest request) {
         return ApiKeyCreatedResponse.from(apiKeyService.create(merchantId, request));
+    }
+
+    @DeleteMapping("/{keyId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void revoke(@PathVariable("merchantId") String merchantId,
+                       @PathVariable("keyId") String keyId) {
+        apiKeyService.revoke(merchantId, keyId);
     }
 }

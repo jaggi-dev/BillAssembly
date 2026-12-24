@@ -31,6 +31,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -215,5 +216,48 @@ class ApiKeyControllerTest {
         mvc.perform(get("/v1/merchants/{id}/api-keys", UUID.randomUUID()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("merchant_not_found"));
+    }
+
+    @Test
+    void revokesKey() throws Exception {
+        UUID keyId = UUID.randomUUID();
+        when(apiKeys.existsByIdAndMerchantId(keyId, merchant.getId())).thenReturn(true);
+        when(apiKeys.revoke(eq(keyId), eq(merchant.getId()), any(Instant.class))).thenReturn(1);
+
+        mvc.perform(delete("/v1/merchants/{id}/api-keys/{keyId}", merchant.getId(), "key_" + keyId))
+                .andExpect(status().isNoContent());
+        verify(apiKeys).revoke(eq(keyId), eq(merchant.getId()), any(Instant.class));
+    }
+
+    @Test
+    void revokingAgainIsStillNoContent() throws Exception {
+        UUID keyId = UUID.randomUUID();
+        when(apiKeys.existsByIdAndMerchantId(keyId, merchant.getId())).thenReturn(true);
+        when(apiKeys.revoke(eq(keyId), eq(merchant.getId()), any(Instant.class))).thenReturn(0);
+
+        mvc.perform(delete("/v1/merchants/{id}/api-keys/{keyId}", merchant.getId(), "key_" + keyId))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void revokingUnknownOrForeignKeyIsNotFound() throws Exception {
+        mvc.perform(delete("/v1/merchants/{id}/api-keys/{keyId}", merchant.getId(), "key_" + UUID.randomUUID()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("api_key_not_found"));
+        verify(apiKeys, never()).revoke(any(), any(), any());
+    }
+
+    @Test
+    void revokingWithMalformedIdsIsNotFound() throws Exception {
+        mvc.perform(delete("/v1/merchants/{id}/api-keys/{keyId}", merchant.getId(), UUID.randomUUID().toString()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("api_key_not_found"));
+        mvc.perform(delete("/v1/merchants/{id}/api-keys/{keyId}", merchant.getId(), "key_nope"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("api_key_not_found"));
+        mvc.perform(delete("/v1/merchants/{id}/api-keys/{keyId}", "nope", "key_" + UUID.randomUUID()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("api_key_not_found"));
+        verify(apiKeys, never()).existsByIdAndMerchantId(any(), any());
     }
 }

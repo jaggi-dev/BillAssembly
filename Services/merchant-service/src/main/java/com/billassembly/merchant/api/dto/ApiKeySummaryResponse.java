@@ -1,6 +1,7 @@
 package com.billassembly.merchant.api.dto;
 
 import com.billassembly.merchant.domain.ApiKey;
+import com.billassembly.merchant.domain.ApiKeyIds;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.Instant;
@@ -17,7 +18,7 @@ public record ApiKeySummaryResponse(
 ) {
     public static ApiKeySummaryResponse from(ApiKey apiKey) {
         return new ApiKeySummaryResponse(
-                "key_" + apiKey.getId(),
+                ApiKeyIds.format(apiKey.getId()),
                 apiKey.getType(),
                 apiKey.getMode(),
                 apiKey.getPrefix(),

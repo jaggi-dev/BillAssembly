@@ -3,10 +3,12 @@ package com.billassembly.merchant.application;
 import com.billassembly.merchant.api.dto.CreateApiKeyRequest;
 import com.billassembly.merchant.application.dto.IssuedApiKey;
 import com.billassembly.merchant.application.exceptions.ApiKeyLimitReachedException;
+import com.billassembly.merchant.application.exceptions.ApiKeyNotFoundException;
 import com.billassembly.merchant.application.exceptions.MerchantNotActiveException;
 import com.billassembly.merchant.application.exceptions.MerchantNotFoundException;
 import com.billassembly.merchant.domain.ApiKey;
 import com.billassembly.merchant.domain.ApiKeyGenerator;
+import com.billassembly.merchant.domain.ApiKeyIds;
 import com.billassembly.merchant.domain.Merchant;
 import com.billassembly.merchant.domain.reference.ApiKeyMode;
 import com.billassembly.merchant.domain.reference.ApiKeyType;
@@ -76,5 +78,16 @@ public class ApiKeyService {
             throw new MerchantNotFoundException();
         }
         return apiKeys.findByMerchantIdOrderByCreatedAtDesc(merchantId);
+    }
+
+    @Transactional
+    public void revoke(String merchantId, String keyId) {
+        UUID merchant = ApiKeyIds.parseUuid(merchantId).orElseThrow(ApiKeyNotFoundException::new);
+        UUID key = ApiKeyIds.parse(keyId).orElseThrow(ApiKeyNotFoundException::new);
+
+        if (!apiKeys.existsByIdAndMerchantId(key, merchant)) {
+            throw new ApiKeyNotFoundException();
+        }
+        apiKeys.revoke(key, merchant, Instant.now());
     }
 }
